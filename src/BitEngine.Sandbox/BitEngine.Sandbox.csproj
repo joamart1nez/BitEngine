@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BitEngine.Core\BitEngine.Core.csproj" />
+    <ProjectReference Include="..\BitEngine.OpenTK\BitEngine.OpenTK.csproj" />
+    <ProjectReference Include="..\BitEngine.Runtime\BitEngine.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>
