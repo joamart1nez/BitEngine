@@ -10,10 +10,11 @@ public class Game(int width, int height, string title) :
 {
 	private readonly float[] _vertices =
 	[
-		-0.5f, -0.5f, 0.0f, //Bottom-left vertex
-		 0.5f, -0.5f, 0.0f, //Bottom-right vertex
-		 0.0f,  0.5f, 0.0f  //Top vertex
-	];
+		  // positions        // colors
+		  0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,   // bottom right
+		 -0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,   // bottom left
+		  0.0f,  0.5f, 0.0f,  0.0f, 0.0f, 1.0f    // top 
+    ];
 
 	/// <summary>
 	/// Represents the Vertex Buffer Object (VBO) that will be used to store vertex data on the GPU. 
@@ -47,20 +48,14 @@ public class Game(int width, int height, string title) :
 
 		Shader.Use();
 
-		SetRandomColorToUniform("ourColor");
-
 		int positionLocation = Shader.GetAttributeLocation("aPosition");
+		int colorLocation = Shader.GetAttributeLocation("aColor");
 
-		GL.VertexAttribPointer(
-			positionLocation, // Set the vertex attribute location to 0, which corresponds to the layout location in the vertex shader
-			3, // Each vertex consists of 3 components (x, y, z)
-			VertexAttribPointerType.Float, // The data type of each component is a float
-			false, // Do not normalize the data
-			3 * sizeof(float), // The stride (byte offset between consecutive vertices) is 3 * sizeof(float)
-			0); // The offset of the first component is 0
-		GL.EnableVertexAttribArray(positionLocation); // Enable the vertex attribute array at location 0
+		GL.VertexAttribPointer(positionLocation, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), 0);
+		GL.EnableVertexAttribArray(positionLocation);
 
-
+		GL.VertexAttribPointer(colorLocation, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), 3 * sizeof(float));
+		GL.EnableVertexAttribArray(colorLocation);
 	}
 
 	protected override void OnUnload()
@@ -79,21 +74,6 @@ public class Game(int width, int height, string title) :
 		{
 			Close();
 		}
-
-		if (!KeyboardState.WasKeyDown(Keys.R) && KeyboardState.IsKeyDown(Keys.R))
-		{
-			SetRandomColorToUniform("ourColor");
-		}
-	}
-
-	private void SetRandomColorToUniform(string name)
-	{
-		float red = new Random().Next() / (float)int.MaxValue;
-		float green = new Random().Next() / (float)int.MaxValue;
-		float blue = new Random().Next() / (float)int.MaxValue;
-
-		int vertexColorLocation = GL.GetUniformLocation(Shader!.Handle, name);
-		GL.Uniform3(vertexColorLocation, red, green, blue);
 	}
 
 	protected override void OnRenderFrame(FrameEventArgs e)

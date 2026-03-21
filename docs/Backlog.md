@@ -40,7 +40,7 @@
 - [x] Use a `uniform` to control color from C# code
 
 **Checkpoints:**
-- [ ] Draw a triangle where each vertex has a different color and they blend automatically
+- [x] Draw a triangle where each vertex has a different color and they blend automatically
 - [x] Make the triangle color change over time using a `uniform float uTime`
 - [x] Control the triangle's opacity from C# by passing a `uniform float uAlpha`
 - [ ] Shift the triangle's position on screen using a `uniform vec2 uOffset` without touching the VBO
