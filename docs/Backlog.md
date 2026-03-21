@@ -27,9 +27,8 @@
 - [x] Upload a triangle via VBO + VAO and draw it
 
 **Checkpoints:**
-- [ ] Flip the triangle upside down by only modifying the vertex shader
-- [ ] Make the triangle output a single hardcoded color from the fragment shader
-- [ ] Make the triangle color change over time using a `uniform float uTime`
+- [x] Flip the triangle upside down by only modifying the vertex shader
+- [x] Make the triangle output a single hardcoded color from the fragment shader
 
 ---
 
@@ -42,6 +41,7 @@
 
 **Checkpoints:**
 - [ ] Draw a triangle where each vertex has a different color and they blend automatically
+- [ ] Make the triangle color change over time using a `uniform float uTime`
 - [ ] Control the triangle's opacity from C# by passing a `uniform float uAlpha`
 - [ ] Shift the triangle's position on screen using a `uniform vec2 uOffset` without touching the VBO
 
