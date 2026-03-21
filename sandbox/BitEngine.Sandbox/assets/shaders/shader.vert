@@ -3,5 +3,7 @@ in vec3 aPosition;
 
 void main()
 {
-    gl_Position = vec4(aPosition, 1.0f);
+    vec3 newPosition = aPosition * - 1.f;
+
+    gl_Position = vec4(newPosition, 1.0f);
 }
