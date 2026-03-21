@@ -8,11 +8,16 @@ namespace BitEngine.Sandbox;
 public class Game(int width, int height, string title) :
 	GameWindow(GameWindowSettings.Default, new NativeWindowSettings() { ClientSize = new(width, height), Title = title })
 {
-	private readonly float[] _vertices =
-	[
-		-0.5f, -0.5f, 0.0f, //Bottom-left vertex
-		 0.5f, -0.5f, 0.0f, //Bottom-right vertex
-		 0.0f,  0.5f, 0.0f  //Top vertex
+	private readonly float[] _vertices = [
+		 0.5f,  0.5f, 0.0f,  // top right
+		 0.5f, -0.5f, 0.0f,  // bottom right
+		-0.5f, -0.5f, 0.0f,  // bottom left
+		-0.5f,  0.5f, 0.0f   // top left
+	];
+
+	private readonly uint[] _indices = [
+		0, 1, 3,   // first triangle
+		1, 2, 3    // second triangle
 	];
 
 	/// <summary>
@@ -27,6 +32,11 @@ public class Game(int width, int height, string title) :
 	/// </summary>
 	private int VAO { get; set; }
 
+	/// <summary>
+	/// Represents the Element Buffer Object (EBO) that will be used to store index data on the GPU.
+	/// </summary>
+	private int EBO { get; set; }
+
 	private Shader? Shader { get; set; }
 
 	protected override void OnLoad()
@@ -40,6 +50,10 @@ public class Game(int width, int height, string title) :
 		VBO = GL.GenBuffer();
 		GL.BindBuffer(BufferTarget.ArrayBuffer, VBO);
 		GL.BufferData(BufferTarget.ArrayBuffer, _vertices.Length * sizeof(float), _vertices, BufferUsageHint.StaticDraw);
+
+		EBO = GL.GenBuffer();
+		GL.BindBuffer(BufferTarget.ElementArrayBuffer, EBO);
+		GL.BufferData(BufferTarget.ElementArrayBuffer, _indices.Length * sizeof(uint), _indices, BufferUsageHint.StaticDraw);
 
 		Shader = new Shader(
 			Path.Combine(AppContext.BaseDirectory, "assets/shaders/shader.vert"),
@@ -68,10 +82,12 @@ public class Game(int width, int height, string title) :
 	protected override void OnUpdateFrame(FrameEventArgs e)
 	{
 		base.OnUpdateFrame(e);
+
 		if (KeyboardState.IsKeyDown(Keys.Escape))
 		{
 			Close();
 		}
+
 		if (!KeyboardState.WasKeyDown(Keys.R) && KeyboardState.IsKeyDown(Keys.R))
 		{
 			float red = new Random().Next() / (float)int.MaxValue;
@@ -88,10 +104,11 @@ public class Game(int width, int height, string title) :
 		GL.Clear(ClearBufferMask.ColorBufferBit);
 
 		Shader!.Use();
-		GL.DrawArrays(
+		GL.DrawElements(
 			PrimitiveType.Triangles, // Render the vertices as triangles
-			0, // Starting index in the enabled arrays
-			3); // Number of vertices to be rendered (in this case, 3 vertices for a single triangle)
+			_indices.Length, // Number of indices to be rendered
+			DrawElementsType.UnsignedInt, // The type of the indices
+			0); // The offset in the index buffer
 
 		SwapBuffers();
 	}
