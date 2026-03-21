@@ -6,8 +6,10 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="src/BitEngine.Core/BitEngine.Core.csproj" Id="53f105df-71fb-4dfd-969a-d463f392311b" />
-  <Project Path="src/BitEngine.OpenTK/BitEngine.OpenTK.csproj" Id="e748901b-7528-4895-bb54-76e73d82049a" />
-  <Project Path="src/BitEngine.Runtime/BitEngine.Runtime.csproj" Id="2839cc1c-b14a-428e-948d-217632e7af43" />
-  <Project Path="src/BitEngine.Sandbox/BitEngine.Sandbox.csproj" Id="eb746ef3-712e-4451-9034-e93c74d64f18" />
+  <Folder Name="/src/">
+    <Project Path="src/BitEngine.Core/BitEngine.Core.csproj" Id="53f105df-71fb-4dfd-969a-d463f392311b" />
+    <Project Path="src/BitEngine.OpenTK/BitEngine.OpenTK.csproj" Id="e748901b-7528-4895-bb54-76e73d82049a" />
+    <Project Path="src/BitEngine.Runtime/BitEngine.Runtime.csproj" Id="2839cc1c-b14a-428e-948d-217632e7af43" />
+  </Folder>
+  <Project Path="sandbox/BitEngine.Sandbox/BitEngine.Sandbox.csproj" />
 </Solution>
