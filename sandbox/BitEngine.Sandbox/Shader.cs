@@ -4,7 +4,7 @@ namespace BitEngine.Sandbox;
 
 public class Shader : IDisposable
 {
-	private int Handle { get; set; }
+	public int Handle { get; set; }
 
 	private bool DisposedValue { get; set; } = false;
 

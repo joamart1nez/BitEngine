@@ -35,14 +35,14 @@
 ### 1.3 — Shaders
 > Source: https://learnopengl.com/Getting-started/Shaders
 
-- [ ] Pass color as a vertex attribute (not hardcoded in shader)
-- [ ] Pass data from vertex shader to fragment shader via `out`/`in`
-- [ ] Use a `uniform` to control color from C# code
+- [x] Pass color as a vertex attribute (not hardcoded in shader)
+- [x] Pass data from vertex shader to fragment shader via `out`/`in`
+- [x] Use a `uniform` to control color from C# code
 
 **Checkpoints:**
 - [ ] Draw a triangle where each vertex has a different color and they blend automatically
-- [ ] Make the triangle color change over time using a `uniform float uTime`
-- [ ] Control the triangle's opacity from C# by passing a `uniform float uAlpha`
+- [x] Make the triangle color change over time using a `uniform float uTime`
+- [x] Control the triangle's opacity from C# by passing a `uniform float uAlpha`
 - [ ] Shift the triangle's position on screen using a `uniform vec2 uOffset` without touching the VBO
 
 ---

@@ -8,16 +8,11 @@ namespace BitEngine.Sandbox;
 public class Game(int width, int height, string title) :
 	GameWindow(GameWindowSettings.Default, new NativeWindowSettings() { ClientSize = new(width, height), Title = title })
 {
-	private readonly float[] _vertices = [
-		 0.5f,  0.5f, 0.0f,  // top right
-		 0.5f, -0.5f, 0.0f,  // bottom right
-		-0.5f, -0.5f, 0.0f,  // bottom left
-		-0.5f,  0.5f, 0.0f   // top left
-	];
-
-	private readonly uint[] _indices = [
-		0, 1, 3,   // first triangle
-		1, 2, 3    // second triangle
+	private readonly float[] _vertices =
+	[
+		-0.5f, -0.5f, 0.0f, //Bottom-left vertex
+		 0.5f, -0.5f, 0.0f, //Bottom-right vertex
+		 0.0f,  0.5f, 0.0f  //Top vertex
 	];
 
 	/// <summary>
@@ -31,11 +26,6 @@ public class Game(int width, int height, string title) :
 	/// In a complete implementation, it would be configured to specify how vertex attributes are laid out in the vertex buffer.
 	/// </summary>
 	private int VAO { get; set; }
-
-	/// <summary>
-	/// Represents the Element Buffer Object (EBO) that will be used to store index data on the GPU.
-	/// </summary>
-	private int EBO { get; set; }
 
 	private Shader? Shader { get; set; }
 
@@ -51,13 +41,13 @@ public class Game(int width, int height, string title) :
 		GL.BindBuffer(BufferTarget.ArrayBuffer, VBO);
 		GL.BufferData(BufferTarget.ArrayBuffer, _vertices.Length * sizeof(float), _vertices, BufferUsageHint.StaticDraw);
 
-		EBO = GL.GenBuffer();
-		GL.BindBuffer(BufferTarget.ElementArrayBuffer, EBO);
-		GL.BufferData(BufferTarget.ElementArrayBuffer, _indices.Length * sizeof(uint), _indices, BufferUsageHint.StaticDraw);
-
 		Shader = new Shader(
 			Path.Combine(AppContext.BaseDirectory, "assets/shaders/shader.vert"),
 			Path.Combine(AppContext.BaseDirectory, "assets/shaders/shader.frag"));
+
+		Shader.Use();
+
+		SetRandomColorToUniform("ourColor");
 
 		int positionLocation = Shader.GetAttributeLocation("aPosition");
 
@@ -69,6 +59,8 @@ public class Game(int width, int height, string title) :
 			3 * sizeof(float), // The stride (byte offset between consecutive vertices) is 3 * sizeof(float)
 			0); // The offset of the first component is 0
 		GL.EnableVertexAttribArray(positionLocation); // Enable the vertex attribute array at location 0
+
+
 	}
 
 	protected override void OnUnload()
@@ -90,12 +82,18 @@ public class Game(int width, int height, string title) :
 
 		if (!KeyboardState.WasKeyDown(Keys.R) && KeyboardState.IsKeyDown(Keys.R))
 		{
-			float red = new Random().Next() / (float)int.MaxValue;
-			float green = new Random().Next() / (float)int.MaxValue;
-			float blue = new Random().Next() / (float)int.MaxValue;
-
-			GL.ClearColor(red, green, blue, 1.0f);
+			SetRandomColorToUniform("ourColor");
 		}
+	}
+
+	private void SetRandomColorToUniform(string name)
+	{
+		float red = new Random().Next() / (float)int.MaxValue;
+		float green = new Random().Next() / (float)int.MaxValue;
+		float blue = new Random().Next() / (float)int.MaxValue;
+
+		int vertexColorLocation = GL.GetUniformLocation(Shader!.Handle, name);
+		GL.Uniform3(vertexColorLocation, red, green, blue);
 	}
 
 	protected override void OnRenderFrame(FrameEventArgs e)
@@ -104,11 +102,11 @@ public class Game(int width, int height, string title) :
 		GL.Clear(ClearBufferMask.ColorBufferBit);
 
 		Shader!.Use();
-		GL.DrawElements(
+
+		GL.DrawArrays(
 			PrimitiveType.Triangles, // Render the vertices as triangles
-			_indices.Length, // Number of indices to be rendered
-			DrawElementsType.UnsignedInt, // The type of the indices
-			0); // The offset in the index buffer
+			0, // Starting index in the enabled arrays
+			3); // Number of vertices to be rendered (in this case, 3 vertices for a single triangle)
 
 		SwapBuffers();
 	}
