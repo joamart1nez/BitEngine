@@ -10,11 +10,18 @@ public class Game(int width, int height, string title) :
 {
 	private readonly float[] _vertices =
 	[
-		  // positions        // colors
-		  0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,   // bottom right
-		 -0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,   // bottom left
-		  0.0f,  0.5f, 0.0f,  0.0f, 0.0f, 1.0f    // top 
-    ];
+		//Position          Texture coordinates
+		 0.5f,  0.5f, 0.0f, 1.0f, 1.0f, // top right
+		 0.5f, -0.5f, 0.0f, 1.0f, 0.0f, // bottom right
+		-0.5f, -0.5f, 0.0f, 0.0f, 0.0f, // bottom left
+		-0.5f,  0.5f, 0.0f, 0.0f, 1.0f  // top left
+	];
+
+	private readonly uint[] _indices =
+	[
+		0, 1, 3, // first triangle
+		1, 2, 3  // second triangle
+	];
 
 	/// <summary>
 	/// Represents the Vertex Buffer Object (VBO) that will be used to store vertex data on the GPU. 
@@ -28,7 +35,14 @@ public class Game(int width, int height, string title) :
 	/// </summary>
 	private int VAO { get; set; }
 
+	/// <summary>
+	/// Represents the Element Buffer Object (EBO) that will be used to store index data on the GPU.
+	/// </summary>
+	private int EBO { get; set; }
+
 	private Shader? Shader { get; set; }
+
+	private Texture? Texture { get; set; }
 
 	protected override void OnLoad()
 	{
@@ -42,6 +56,10 @@ public class Game(int width, int height, string title) :
 		GL.BindBuffer(BufferTarget.ArrayBuffer, VBO);
 		GL.BufferData(BufferTarget.ArrayBuffer, _vertices.Length * sizeof(float), _vertices, BufferUsageHint.StaticDraw);
 
+		EBO = GL.GenBuffer();
+		GL.BindBuffer(BufferTarget.ElementArrayBuffer, EBO);
+		GL.BufferData(BufferTarget.ElementArrayBuffer, _indices.Length * sizeof(uint), _indices, BufferUsageHint.StaticDraw);
+
 		Shader = new Shader(
 			Path.Combine(AppContext.BaseDirectory, "assets/shaders/shader.vert"),
 			Path.Combine(AppContext.BaseDirectory, "assets/shaders/shader.frag"));
@@ -49,13 +67,26 @@ public class Game(int width, int height, string title) :
 		Shader.Use();
 
 		int positionLocation = Shader.GetAttributeLocation("aPosition");
-		int colorLocation = Shader.GetAttributeLocation("aColor");
+		int texCoordLocation = Shader.GetAttributeLocation("aTexCoord");
 
-		GL.VertexAttribPointer(positionLocation, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), 0);
+		if (positionLocation == -1)
+		{
+			Console.WriteLine("Warning: 'aPosition' attribute not found in shader.");
+		}
+
+		if (texCoordLocation == -1)
+		{
+			Console.WriteLine("Warning: 'aTexCoord' attribute not found in shader.");
+		}
+
+		GL.VertexAttribPointer(positionLocation, 3, VertexAttribPointerType.Float, false, 5 * sizeof(float), 0);
 		GL.EnableVertexAttribArray(positionLocation);
 
-		GL.VertexAttribPointer(colorLocation, 3, VertexAttribPointerType.Float, false, 6 * sizeof(float), 3 * sizeof(float));
-		GL.EnableVertexAttribArray(colorLocation);
+		GL.EnableVertexAttribArray(texCoordLocation);
+		GL.VertexAttribPointer(texCoordLocation, 2, VertexAttribPointerType.Float, false, 5 * sizeof(float), 3 * sizeof(float));
+
+		Texture = new Texture(Path.Combine(AppContext.BaseDirectory, "assets/textures/container.jpg"));
+		Texture.Use();
 	}
 
 	protected override void OnUnload()
@@ -63,7 +94,9 @@ public class Game(int width, int height, string title) :
 		base.OnUnload();
 
 		GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+		GL.BindBuffer(BufferTarget.ElementArrayBuffer, 0);
 		GL.DeleteBuffer(VBO);
+		GL.DeleteBuffer(EBO);
 	}
 
 	protected override void OnUpdateFrame(FrameEventArgs e)
@@ -81,12 +114,10 @@ public class Game(int width, int height, string title) :
 		base.OnRenderFrame(e);
 		GL.Clear(ClearBufferMask.ColorBufferBit);
 
+		Texture!.Use();
 		Shader!.Use();
 
-		GL.DrawArrays(
-			PrimitiveType.Triangles, // Render the vertices as triangles
-			0, // Starting index in the enabled arrays
-			3); // Number of vertices to be rendered (in this case, 3 vertices for a single triangle)
+		GL.DrawElements(PrimitiveType.Triangles, _indices.Length, DrawElementsType.UnsignedInt, 0);
 
 		SwapBuffers();
 	}

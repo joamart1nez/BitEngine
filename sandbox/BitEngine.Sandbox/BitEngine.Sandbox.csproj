@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="StbImageSharp" Version="2.30.15" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\BitEngine.Core\BitEngine.Core.csproj" />
     <ProjectReference Include="..\..\src\BitEngine.OpenTK\BitEngine.OpenTK.csproj" />
     <ProjectReference Include="..\..\src\BitEngine.Runtime\BitEngine.Runtime.csproj" />
