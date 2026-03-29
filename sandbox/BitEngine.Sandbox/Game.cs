@@ -42,7 +42,8 @@ public class Game(int width, int height, string title) :
 
 	private Shader? Shader { get; set; }
 
-	private Texture? Texture { get; set; }
+	private Texture? Texture1 { get; set; }
+	private Texture? Texture2 { get; set; }
 
 	protected override void OnLoad()
 	{
@@ -66,6 +67,9 @@ public class Game(int width, int height, string title) :
 
 		Shader.Use();
 
+		Shader.SetInt("texture1", 0);
+		Shader.SetInt("texture2", 1);
+
 		int positionLocation = Shader.GetAttributeLocation("aPosition");
 		int texCoordLocation = Shader.GetAttributeLocation("aTexCoord");
 
@@ -85,8 +89,11 @@ public class Game(int width, int height, string title) :
 		GL.EnableVertexAttribArray(texCoordLocation);
 		GL.VertexAttribPointer(texCoordLocation, 2, VertexAttribPointerType.Float, false, 5 * sizeof(float), 3 * sizeof(float));
 
-		Texture = new Texture(Path.Combine(AppContext.BaseDirectory, "assets/textures/container.jpg"));
-		Texture.Use();
+		Texture1 = new Texture(Path.Combine(AppContext.BaseDirectory, "assets/textures/container.jpg"), TextureUnit.Texture0);
+		Texture2 = new Texture(Path.Combine(AppContext.BaseDirectory, "assets/textures/awesomeface.png"), TextureUnit.Texture1);
+
+		Texture1.Use(TextureUnit.Texture0);
+		Texture2.Use(TextureUnit.Texture1);
 	}
 
 	protected override void OnUnload()
@@ -114,7 +121,8 @@ public class Game(int width, int height, string title) :
 		base.OnRenderFrame(e);
 		GL.Clear(ClearBufferMask.ColorBufferBit);
 
-		Texture!.Use();
+		Texture1!.Use(TextureUnit.Texture0);
+		Texture2!.Use(TextureUnit.Texture1);
 		Shader!.Use();
 
 		GL.DrawElements(PrimitiveType.Triangles, _indices.Length, DrawElementsType.UnsignedInt, 0);

@@ -8,10 +8,10 @@ public class Texture
 {
 	public int Handle { get; private set; }
 
-	public Texture(string path)
+	public Texture(string path, TextureUnit unit = TextureUnit.Texture0)
 	{
 		Handle = GL.GenTexture();
-		Use();
+		Use(unit);
 
 		// stb_image loads from the top-left pixel, whereas OpenGL loads from the bottom-left, causing the texture to be flipped vertically.
 		// This will correct that, making the texture display properly.
@@ -26,10 +26,13 @@ public class Texture
 		GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
 		GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.Repeat);
 		GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.Repeat);
+
+		Use();
 	}
 
-	public void Use()
+	public void Use(TextureUnit unit = TextureUnit.Texture0)
 	{
+		GL.ActiveTexture(unit);
 		GL.BindTexture(TextureTarget.Texture2D, Handle);
 	}
 }

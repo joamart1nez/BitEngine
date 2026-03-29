@@ -50,10 +50,10 @@
 ### 1.4 — Textures
 > Source: https://learnopengl.com/Getting-started/Textures
 
-- [ ] Load a PNG file (StbImageSharp)
-- [ ] Upload it to the GPU as an OpenGL texture
-- [ ] Sample the texture in the fragment shader
-- [ ] Draw a textured quad (2 triangles + EBO)
+- [x] Load a PNG file (StbImageSharp)
+- [x] Upload it to the GPU as an OpenGL texture
+- [x] Sample the texture in the fragment shader
+- [x] Draw a textured quad (2 triangles + EBO)
 
 **Checkpoints:**
 - [ ] Flip the texture vertically in the shader using `vec2(uv.x, 1.0 - uv.y)`
